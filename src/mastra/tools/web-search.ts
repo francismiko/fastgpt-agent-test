@@ -11,7 +11,7 @@ export const webSearchTool = createTool({
   inputSchema: z.object({
     query: z.string().describe("The search query to run"),
   }),
-  execute: async ({ context, mastra }) => {
+  execute: async ({ context }) => {
     console.log("Executing web search tool");
     const { query } = context;
 
@@ -22,6 +22,26 @@ export const webSearchTool = createTool({
       }
 
       console.log(`Searching web for: "${query}"`);
+
+      // const response = await fetch("https://metaso.cn/api/v1/search", {
+      //   method: "POST",
+      //   headers: {
+      //     Authorization: "Bearer mk-E49C3DD14AC78FDF897EAD44F90554F2",
+      //     Accept: "application/json",
+      //     "Content-Type": "application/json",
+      //   },
+      //   body: JSON.stringify({
+      //     q: query,
+      //     scope: "webpage",
+      //     includeSummary: false,
+      //     size: "5",
+      //     includeRawContent: false,
+      //     conciseSnippet: false,
+      //   }),
+      // });
+
+      // const data = await response.json();
+
       const { results } = await exa.search(query);
 
       if (!results || results.length === 0) {

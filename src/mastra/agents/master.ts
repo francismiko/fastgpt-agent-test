@@ -13,6 +13,8 @@ import { getWeatherTool } from "../tools/get-weather";
 import { webCrawlTool } from "../tools/web-crawl";
 import { webSearchTool } from "../tools/web-search";
 import { LibSQLStore } from "@mastra/libsql";
+import { interactivePromptTool } from "../tools/interactive-ask";
+import { mcp } from "../mcp";
 
 export const masterAgent = new Agent({
   name: "Master Agent",

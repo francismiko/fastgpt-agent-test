@@ -1,7 +1,7 @@
 import { Agent } from "@mastra/core/agent";
 import { Memory } from "@mastra/memory";
 import { LibSQLStore } from "@mastra/libsql";
-import { glm, gpt, qwen } from "../provider";
+import { glm, qwen } from "../provider";
 import { planAgentPromptV2 } from "../prompts/plan";
 import { interactivePromptTool } from "../tools/interactive-ask";
 

@@ -21,6 +21,7 @@
     "@mastra/core": "latest",
     "@mastra/libsql": "^0.14.1",
     "@mastra/loggers": "^0.10.11",
+    "@mastra/mcp": "^0.13.1",
     "@mastra/memory": "^0.15.1",
     "exa-js": "^1.9.3",
     "zod": "^3"

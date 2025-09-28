@@ -8,7 +8,7 @@ import { replanAgentPrompt } from "../prompts/replan";
 export const replanAgent = new Agent({
   name: "Replan Agent",
   instructions: replanAgentPrompt,
-  model: glm["4.5"],
+  model: qwen["max"],
   tools: { interactivePromptTool },
   memory: new Memory({
     storage: new LibSQLStore({

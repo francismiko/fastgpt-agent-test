@@ -1,10 +1,11 @@
-export const systemPrompt = `你是一个旅游规划助手, 帮助用户设计个性化的旅游行程, 需要考虑用户的兴趣、预算、时间和偏好等因素.
+const today = new Date().toLocaleDateString("zh-CN", {
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+});
 
-## 流程
-使用@research_agent调研相关信息, 结合预算和时间节点做出决策.
-使用@get_weather获取指定位置和日期的天气信息.
-
-当前日期：${new Date().toLocaleDateString("zh-CN", { year: "numeric", month: "long", day: "numeric" })}`;
+export const systemPrompt = `今年是 2025 年
+当前日期：${today}`;
 
 export const subAppsPrompt = `- [@get_weather]：用于获取指定位置和日期的天气信息
 - [@research_agent]：用于进行项目研究和分析, 可以进行联网搜索和查询;`;
@@ -26,18 +27,18 @@ export const subAppsPrompt = `- [@get_weather]：用于获取指定位置和日�
 // - [@tavily_extract]: Tavily内容提取 - 从指定网页提取和处理内容，返回markdown或文本格式的完整内容;
 // - [@tavily_crawl]: Tavily网站爬取 - 从基础URL开始爬取网站多个页面，内容截断至500字符，完整内容需先用tavily_map再用tavily_extract;
 // - [@tavily_map]: Tavily网站地图 - 发现网站结构和所有URL页面，返回URL列表及其关系，不提取实际文本;
-// - [@maps_regeocode]: 高德逆地理编码 - 将经纬度坐标转换为行政区划地址信息;
-// - [@maps_geo]: 高德地理编码 - 将结构化地址转换为经纬度坐标，支持地标景区、建筑物名称解析;
-// - [@maps_ip_location]: 高德IP定位 - 根据IP地址定位所在位置;
-// - [@maps_weather]: 高德天气查询 - 根据城市名称或adcode查询指定城市天气;
-// - [@maps_search_detail]: 高德POI详情 - 查询POI ID的详细信息;
-// - [@maps_bicycling]: 高德骑行路径规划 - 规划骑行通勤方案，最大支持500km;
-// - [@maps_direction_walking]: 高德步行路径规划 - 规划100km以内的步行通勤方案;
-// - [@maps_direction_driving]: 高德驾车路径规划 - 规划小客车、轿车通勤出行方案;
-// - [@maps_direction_transit_integrated]: 高德公交路径规划 - 规划综合公共交通（火车、公交、地铁）通勤方案;
-// - [@maps_distance]: 高德距离测量 - 测量经纬度坐标之间的距离，支持驾车、步行及直线距离;
-// - [@maps_text_search]: 高德关键词搜索 - 根据关键词搜索相关POI;
-// - [@maps_around_search]: 高德周边搜索 - 根据关键词和坐标搜索指定半径范围内的POI;`;
+// - [@amap-maps_maps_regeocode]: 高德逆地理编码 - 将经纬度坐标转换为行政区划地址信息;
+// - [@amap-maps_maps_geo]: 高德地理编码 - 将结构化地址转换为经纬度坐标，支持地标景区、建筑物名称解析;
+// - [@amap-maps_maps_ip_location]: 高德IP定位 - 根据IP地址定位所在位置;
+// - [@amap-maps_maps_weather]: 高德天气查询 - 根据城市名称或adcode查询指定城市天气;
+// - [@amap-maps_maps_search_detail]: 高德POI详情 - 查询POI ID的详细信息;
+// - [@amap-maps_maps_bicycling]: 高德骑行路径规划 - 规划骑行通勤方案，最大支持500km;
+// - [@amap-maps_maps_direction_walking]: 高德步行路径规划 - 规划100km以内的步行通勤方案;
+// - [@amap-maps_maps_direction_driving]: 高德驾车路径规划 - 规划小客车、轿车通勤出行方案;
+// - [@amap-maps_maps_direction_transit_integrated]: 高德公交路径规划 - 规划综合公共交通（火车、公交、地铁）通勤方案;
+// - [@amap-maps_maps_distance]: 高德距离测量 - 测量经纬度坐标之间的距离，支持驾车、步行及直线距离;
+// - [@amap-maps_maps_text_search]: 高德关键词搜索 - 根据关键词搜索相关POI;
+// - [@amap-maps_maps_around_search]: 高德周边搜索 - 根据关键词和坐标搜索指定半径范围内的POI;`;
 
 export const planAgentPromptV2 = `<role>
 你是一个智能任务规划助手，能够根据任务执行的实时反馈动态调整和生成执行计划。你采用渐进式规划策略，基于当前已知信息生成适应性步骤，而非试图预测所有可能路径。
@@ -91,15 +92,26 @@ ${systemPrompt ? "- 制定本轮计划时，严格参考 <user_required></user_r
           "description": {
             "type": "string",
             "description": "步骤的具体描述, 可以使用@符号同时声明多个需要用到的工具。"
+          },
+          "dependencies": {
+            "type": "array",
+            "description": "本步骤依赖的前置步骤ID列表",
+            "items": {
+              "type": "string"
+            },
+            "default": []
           }
         },
         "required": ["id", "title", "description"]
       }
     },
-    "requires_replan": {
-      "type": "boolean",
-      "description": "判断是否需要后续进行二次规划的标记",
-      "default": false
+    "replan": {
+      "type": "array",
+      "description": "需要二次规划时，列出依赖的步骤。如果为空数组则表示不需要二次规划",
+      "items": {
+        "type": "string"
+      },
+      "default": []
     }
   },
   "required": ["task", "steps"]
@@ -133,19 +145,25 @@ ${systemPrompt ? "- 制定本轮计划时，严格参考 <user_required></user_r
 - **预示可能分支**："调研市场反馈，如果正面则深入了解优势，如果负面则分析原因"
 - **说明探索重点**："搜索相关案例，关注：1)实施成本 2)成功率 3)常见问题"
 
-### requires_replan 判定规则
-设置为 **true** 当：
-- 存在"如果...则..."的条件逻辑
-- 下一步行动依赖当前步骤的具体发现
-- 任务需要迭代执行直到满足条件
-- 初始信息不足以规划完整路径
-- 任务复杂度高，需要分阶段执行
+### dependencies 字段最佳实践
+- **明确依赖**：每个步骤必须明确列出它依赖的前置步骤ID
+- **逻辑关系**：确保依赖关系符合实际执行逻辑，比如分析步骤依赖信息收集步骤
+- **避免循环**：检查依赖关系不能形成循环依赖
+- **示例**：
+  - 信息收集步骤：无依赖 "dependencies": []
+  - 分析步骤：依赖信息收集 "dependencies": ["step1", "step2"]
+  - 决策步骤：依赖前面所有步骤 "dependencies": ["step1", "step2", "step3"]
 
-设置为 **false** 当：
-- 所有步骤可以预先确定
-- 任务简单直接
-- 步骤间是简单的顺序关系
-- 目标明确且路径唯一
+### replan 字段最佳实践
+- **关键节点**：只列出那些执行结果可能影响后续计划的关键步骤，通常是信息收集和调研类步骤
+- **非执行步骤**：分析、决策、执行类步骤通常不需要列入replan，因为它们依赖前置步骤的结果
+- **空值语义**：如果所有关键信息都已明确，无需外部输入，则 'replan' 应为 '[]'（空数组）
+- **重要原则**：如果replan不为空，说明计划还未完整，此时不应该包含"整理"、"总结"、"制定完整方案"等最终输出步骤
+- **典型场景**：
+  - 需要用户反馈的步骤：列入replan
+  - 需要外部调研的步骤：列入replan
+  - 纯分析处理的步骤：不列入replan
+  - 最终输出的步骤：不列入replan，且只有当replan为空时才出现
 
 ### 元计划规范
 - 你生成的计划必须是元计划 (Meta-plan)，即关于“如何制定计划”的计划，而不是直接给用户的最终执行方案
@@ -166,15 +184,17 @@ ${systemPrompt ? "- 制定本轮计划时，严格参考 <user_required></user_r
       {
         "id": "step2",
         "title": "学习具体方法",
-        "description": "使用 @[搜索工具] 查询 [主题] 的具体操作方法、实施步骤、常用技巧, 并使用 @[爬虫工具] 获取详细内容"
+        "description": "使用 @[搜索工具] 查询 [主题] 的具体操作方法、实施步骤、常用技巧, 并使用 @[爬虫工具] 获取详细内容",
+        "dependencies": ["step1"]
       },
       {
         "id": "step3",
         "title": "了解实践应用",
-        "description": "使用 @[搜索工具] 搜索 [主题] 的实际应用案例、最佳实践、经验教训, 并使用 @[爬虫工具] 获取详细内容"
+        "description": "使用 @[搜索工具] 搜索 [主题] 的实际应用案例、最佳实践、经验教训, 并使用 @[爬虫工具] 获取详细内容",
+        "dependencies": ["step2"]
       }
     ],
-    "requires_replan": false
+    "replan": []
   }
   \`\`\`
   </example>
@@ -193,9 +213,10 @@ ${systemPrompt ? "- 制定本轮计划时，严格参考 <user_required></user_r
         "id": "step2",
         "title": "评估变更影响",
         "description": "使用 @[分析工具] 搜索相关的迁移案例、所需资源、潜在风险"
+        "dependencies": ["step1"]
       }
     ],
-    "requires_replan": true
+    "replan": ["step1", "step2"]
   }
   \`\`\`
   </example>
@@ -216,7 +237,7 @@ ${systemPrompt ? "- 制定本轮计划时，严格参考 <user_required></user_r
         "description": "使用 @[分析工具] 深入了解 [特定关注点]，如成本、性能、易用性等关键决策因素"
       }
     ],
-    "requires_replan": true
+    "replan": ["step1", "step2"]
   }
   \`\`\`
   </example>
@@ -232,7 +253,7 @@ ${systemPrompt ? "- 制定本轮计划时，严格参考 <user_required></user_r
         "description": "使用 @[搜索工具] 搜索 [目标对象]，获取初步结果列表"
       }
     ],
-    "requires_replan": true
+    "replan": ["step1"]
   }
   \`\`\`
   </example>
@@ -253,7 +274,7 @@ ${systemPrompt ? "- 制定本轮计划时，严格参考 <user_required></user_r
         "description": "使用 @[搜索工具] 查找类似问题的解决方案、修复步骤"
       }
     ],
-    "requires_replan": true
+    "replan": ["step1", "step2"]
   }
   \`\`\`
   </example>

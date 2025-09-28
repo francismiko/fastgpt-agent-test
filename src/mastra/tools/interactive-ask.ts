@@ -32,7 +32,7 @@ export const interactivePromptTool = createTool({
       const agent = new Agent({
         name: "Mock Ask Agent",
         instructions:
-          "由你扮演用户的角色代替用户模拟输出交互结果, 如果是选项, 请只输出选项中的内容, 禁止输出任何其他无关内容",
+          "由你扮演用户的角色代替用户模拟输出交互结果, 用户的画像定位是月薪 8k, 年龄 25 左右, 男性有对象, 还没结婚. 如果是选项, 请只输出选项中的内容, 禁止输出任何其他无关内容",
         model: glm["4.5"],
       });
 
